@@ -322,10 +322,10 @@ func TestEverySettingsPageDraws(t *testing.T) {
 	}
 }
 
-// shut is a vault that keeps nothing.
+// shut is a vault that keeps nothing, as where there is no keyring.
 type shut struct{ pocket }
 
-func (*shut) Save(string) error { return errors.New("the store is locked") }
+func (*shut) Save(string) error { return errors.New("secret service: no such collection") }
 
 func TestAKeyThatCannotBeKeptIsNotCalledSaved(t *testing.T) {
 	a, _ := fixtureApp(t, "")

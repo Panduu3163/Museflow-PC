@@ -23,6 +23,7 @@ import (
 	"sync"
 
 	"github.com/jfreymuth/pulse"
+	"github.com/jfreymuth/pulse/proto"
 
 	"github.com/ebitengine/oto/v3/internal/mux"
 )
@@ -82,6 +83,16 @@ func newPulseContext(sampleRate int, channelCount int, mux *mux.Mux, bufferSizeI
 		options = append(options, pulse.PlaybackLatency(latency))
 	}
 
+	// MuseFlow: the chosen sink is this program's to remember, not the server's.
+	options = append(options, pulse.PlaybackRawOption(func(r *proto.CreatePlaybackStream) {
+		r.Properties["state.restore-target"] = proto.PropListString("false")
+	}))
+	sink, last := startSink(c.client), ""
+	if sink != nil {
+		options = append(options, pulse.PlaybackSink(sink))
+		last = sink.ID()
+	}
+
 	stream, err := c.client.NewPlayback(pulse.Float32Reader(c.read), options...)
 	if err != nil {
 		c.client.Close()
@@ -89,6 +100,7 @@ func newPulseContext(sampleRate int, channelCount int, mux *mux.Mux, bufferSizeI
 	}
 	c.stream = stream
 	c.stream.Start()
+	go c.follow(last)
 
 	return c, nil
 }

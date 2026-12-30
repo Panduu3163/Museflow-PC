@@ -8,7 +8,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
-	"runtime"
+	sys "runtime"
 	"runtime/debug"
 	"strings"
 	"time"
@@ -50,6 +50,7 @@ func Run() {
 	folder := flag.String("folder", "", "add this music folder at start")
 	asBridge := flag.Bool("mcp", false, "connect an AI assistant to the running MuseFlow")
 	flag.Parse()
+	forgetLoginEntry()
 	if mygo.App.Name() == devName {
 		appName, signin.Service = devName, devName
 	}
@@ -125,7 +126,7 @@ func Run() {
 			log.Print(err)
 		}
 		catalogue := ytm.New()
-		catalogue.Ytdlp, catalogue.Runtime = downloader()
+		catalogue.Ytdlp, catalogue.Runtime = downloader(dir)
 		if lib.Settings().SystemTool {
 			if found, err := exec.LookPath("yt-dlp"); err == nil {
 				catalogue.Ytdlp = found
@@ -133,6 +134,9 @@ func Run() {
 		}
 		if exe, err := os.Executable(); err == nil {
 			a.tool.path = ownCopy(catalogue.Ytdlp, exe)
+			if sys.GOOS != "windows" {
+				a.tool.path = writableCopy(catalogue.Ytdlp, exe, filepath.Join(dir, "museflow"))
+			}
 		}
 		a.tool.source, a.tool.client = toolup.YtDlp, &http.Client{Timeout: 10 * time.Minute}
 		a.yt = catalogue
@@ -143,8 +147,17 @@ func Run() {
 		scrobbles.Name = "lastfm"
 		a.openScrobbling(scrobbles, filepath.Join(dir, "lastfm-queue.json"))
 		a.bulk.pause = bulkPause
-		a.outputs.list, a.outputs.use = player.Outputs, player.SetOutput
-		player.SetOutput(lib.Settings().Output)
+		// Without a sound server, as on Linux with ALSA alone, there is nothing
+		// to choose between.
+		choosable := sys.GOOS == "windows"
+		if !choosable {
+			list, err := player.Outputs()
+			choosable = err == nil && len(list) > 0
+		}
+		if choosable {
+			a.outputs.list, a.outputs.use = player.Outputs, player.SetOutput
+			player.SetOutput(lib.Settings().Output)
+		}
 		a.discord.open = func(id string) presence { return discord.New(id) }
 		a.control.path = socketPath(dir)
 		a.openURL = mygo.Shell.OpenExternal
@@ -311,14 +324,20 @@ func Run() {
 }
 
 // downloader finds yt-dlp and a JavaScript runtime for it, both optional: the
-// audio of most songs is found without them.
-func downloader() (ytdlp, runtime string) {
+// audio of most songs is found without them. Elsewhere than Windows the
+// program's folder is usually the system's, so a copy of yt-dlp in the data
+// folder's resolver folder comes first: it is one the app can keep current.
+func downloader(data string) (ytdlp, runtime string) {
 	find := func(variable, name, folder string) string {
 		if p := os.Getenv(variable); p != "" {
 			return p
 		}
 		if exe, err := os.Executable(); err == nil {
-			beside := filepath.Join(filepath.Dir(exe), folder, name+".exe")
+			file := name
+			if sys.GOOS == "windows" {
+				file += ".exe"
+			}
+			beside := filepath.Join(filepath.Dir(exe), folder, file)
 			if _, err := os.Stat(beside); err == nil {
 				return beside
 			}
@@ -330,6 +349,11 @@ func downloader() (ytdlp, runtime string) {
 		return p
 	}
 	ytdlp = find("MUSEFLOW_YTDLP", "yt-dlp", "resolver")
+	if own := filepath.Join(data, "resolver", "yt-dlp"); sys.GOOS != "windows" && os.Getenv("MUSEFLOW_YTDLP") == "" {
+		if _, err := os.Stat(own); err == nil {
+			ytdlp = own
+		}
+	}
 	if deno := find("MUSEFLOW_DENO", "deno", "javascript"); deno != "" {
 		runtime = "deno:" + deno
 	} else if node, err := exec.LookPath("node"); err == nil {
@@ -341,7 +365,7 @@ func downloader() (ytdlp, runtime string) {
 // installedBySetup says the setup program put the app at exe, so that a newer
 // one can replace it.
 func installedBySetup(exe string) bool {
-	if runtime.GOOS != "windows" {
+	if sys.GOOS != "windows" {
 		return false
 	}
 	_, err := os.Stat(filepath.Join(filepath.Dir(exe), "Uninstall.exe"))

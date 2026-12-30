@@ -275,7 +275,7 @@ func (a *App) updateDialog(c *ui.Context, s theme.Scheme) {
 			}
 			note := "MuseFlow closes, updates and opens again. Your music and settings stay."
 			if !u.installed {
-				note = "This copy was not set up by the installer, so get the new one from GitHub."
+				note = updateByHand
 			}
 			text(c, note, 12.5, 500, s.OnSurfaceVariant)
 			ui.Row(c).Gap(8).Justify(ui.End).Children(func() {

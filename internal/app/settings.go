@@ -173,7 +173,7 @@ func (a *App) settingsTabs(c *ui.Context, s theme.Scheme) []settingsTab {
 		}
 	}
 	appearance := []setting{
-		pick("Theme", "Mode", "System follows Windows. Pure black suits OLED screens.", "dark light theme system windows", named("System", "Dark", "Light", "Pure black"), mode, func(i int) {
+		pick("Theme", "Mode", themeNote, "dark light theme system windows", named("System", "Dark", "Light", "Pure black"), mode, func(i int) {
 			keep(func(n *library.Settings) { n.Look.System, n.Light, n.Look.Black = i == 0, i == 2, i == 3 })
 		}),
 		block("Theme", "Accent colour", "", "color theme", func() {

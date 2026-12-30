@@ -10,6 +10,7 @@ A release that ships a binary must carry the full text of each licence.
 | github.com/egoist/mygo | 0.11.1 | MIT |
 | github.com/ebitengine/oto/v3 | 3.5.1 | Apache-2.0 |
 | github.com/ebitengine/purego | 0.11.1 | Apache-2.0 |
+| github.com/jfreymuth/pulse (Linux) | 0.1.3 | MIT |
 | github.com/go-text/typesetting | 0.3.5 | Unlicense or BSD-3-Clause |
 | golang.org/x/image, net, sys, text | 0.49.0, 0.59.0, 0.51.0, 0.45.0 | BSD-3-Clause |
 
@@ -58,3 +59,8 @@ SimpMusic are read as MuseFlow for Android reads them.
 added `devices_windows.go` and `devices_other.go`, so that the output device
 can be chosen. The Android and games-console drivers and the tests are
 left out of the copy.
+
+For Linux, MuseFlow also added `devices_pulse.go` with its test and changed
+`devices_other.go` and `driver_pulseaudio_unix.go`, to list and choose
+PulseAudio and PipeWire outputs. The Linux `.deb` bundles no other program: it
+depends on the system's `ffmpeg`, and uses `yt-dlp` if the system has one.

@@ -514,6 +514,7 @@ func TestPressingTwiceDoesNotPauseWhatItStarted(t *testing.T) {
 		row, _ = a.track(a.lists.all[1])
 	}
 	click(t, tt, row.Title)
+	a.started = time.Now() // a quick second press, however slow the machine
 	click(t, tt, row.Title)
 	if a.current != row.ID || !player.Playing() {
 		t.Fatal("a double click must leave the song playing")
@@ -706,7 +707,7 @@ func TestStatsAreCountedAgainOnlyWhenSomethingChanged(t *testing.T) {
 
 func TestAFileThatCannotPlayIsReported(t *testing.T) {
 	a, _ := fixtureApp(t, "")
-	a.lib.Put(library.Track{Path: `C:\nowhere\broken.mp3`, Title: "Broken", Artist: "x"})
+	a.lib.Put(library.Track{Path: filepath.Join(t.TempDir(), "broken.mp3"), Title: "Broken", Artist: "x"})
 	a.refresh()
 	for _, id := range a.lists.all {
 		if track, _ := a.track(id); track.Title == "Broken" {

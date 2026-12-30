@@ -7,6 +7,7 @@ import (
 	"image/png"
 	"log"
 	"math"
+	"runtime"
 	"time"
 
 	"github.com/egoist/mygo"
@@ -124,6 +125,10 @@ func (a *App) syncChrome() {
 	if buttons != a.chrome.buttons {
 		a.chrome.buttons = buttons
 		a.win.SetWindowButtonsTheme(buttons)
+	}
+	// The buttons under the taskbar preview are a Windows feature.
+	if runtime.GOOS != "windows" {
+		return
 	}
 	now := a.thumbNow()
 	if a.chrome.thumbSet && now == a.chrome.thumb {

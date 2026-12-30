@@ -103,7 +103,7 @@ func (a *App) welcomeView(c *ui.Context, s theme.Scheme) {
 	screen.Draw(func(p *ui.Painter, r ui.Rect) { paintAurora(p, r, r, 0, s, true) })
 	screen.Children(func() {
 		bar := c.TitleBar()
-		ui.Row(c.Key("welcome-top")).Height(56).Shrink(0).Padding(0, max(bar.Right, 0)+12, 0, 16).Gap(8).AlignItems(ui.Center).DragWindow().Children(func() {
+		ui.Row(c.Key("welcome-top")).Height(56).Shrink(0).Padding(0, max(bar.Right, 0)+12, 0, max(bar.Left, 0)+16).Gap(8).AlignItems(ui.Center).DragWindow().Children(func() {
 			if page > 0 && button(c, "welcome-back", "Back", icons.CaretLeft, ui.Transparent, s.OnSurface).Clicked() {
 				a.welcomeStep(-1)
 			}
@@ -201,7 +201,7 @@ func (a *App) welcomeMusic(c *ui.Context, s theme.Scheme) {
 				cmp.Or(a.account.who.Name, "Your music is being brought in."), icons.CheckCircleFill, s.Primary)
 		case a.account.waiting:
 			if choiceRow(c, s, "welcome-account", icons.UserCircle, "Waiting for you to sign in",
-				"Sign in to Google in the window that opened. Click here to cancel.", icons.X, s.OnSurfaceVariant) {
+				welcomeSignIn, icons.X, s.OnSurfaceVariant) {
 				a.cancelSignIn()
 			}
 		default:

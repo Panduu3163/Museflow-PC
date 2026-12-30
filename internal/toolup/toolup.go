@@ -13,6 +13,7 @@ import (
 	"io"
 	"net/http"
 	"os"
+	"runtime"
 	"strconv"
 	"strings"
 	"time"
@@ -33,7 +34,17 @@ var YtDlp = Source{
 }
 
 // asset is the file of a release for this system.
-const asset = "yt-dlp.exe"
+var asset = assetFor(runtime.GOOS, runtime.GOARCH)
+
+func assetFor(system, arch string) string {
+	switch {
+	case system == "windows":
+		return "yt-dlp.exe"
+	case arch == "arm64":
+		return "yt-dlp_linux_aarch64"
+	}
+	return "yt-dlp_linux"
+}
 
 // No release is near this large.
 const largest = 200 << 20

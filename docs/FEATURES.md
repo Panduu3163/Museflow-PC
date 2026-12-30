@@ -1,6 +1,8 @@
 # What MuseFlow does
 
 The full list, in detail. The short version is in the [README](../README.md).
+It was written for the Windows version; what differs on Linux is in
+[LINUX.md](../LINUX.md).
 
 ## Music and library
 

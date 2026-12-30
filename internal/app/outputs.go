@@ -12,9 +12,7 @@ import (
 )
 
 // Which speakers or headphones MuseFlow plays to. Only MuseFlow moves; the
-// rest of the PC keeps using what Windows is set to.
-
-const defaultOutput = "Windows default"
+// rest of the PC keeps using what the system is set to.
 
 var headphonesIcon = ui.MustParseSVG([]byte(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18v-6a8 8 0 0 1 16 0v6"/><path d="M4 15h3v6H5a1 1 0 0 1-1-1zM20 15h-3v6h2a1 1 0 0 0 1-1z"/></svg>`))
 

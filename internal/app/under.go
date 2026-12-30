@@ -335,7 +335,7 @@ func (a *App) translationKey(c *ui.Context, s theme.Scheme) {
 				return
 			}
 			if err := a.keys(service.ID).Save(key); err != nil {
-				a.say("The key could not be saved: " + err.Error())
+				a.say("The key could not be saved: " + vaultProblem(err))
 				return
 			}
 			u.draft, u.saved[service.ID] = "", true

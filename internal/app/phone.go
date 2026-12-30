@@ -158,7 +158,7 @@ func (a *App) phoneDialog(c *ui.Context, s theme.Scheme) {
 				text(c, p.problem, 13, 700, rose)
 			}
 			if settings.RemoteWeb || settings.PhoneConnect {
-				text(c, "If Windows asks whether MuseFlow may use the network, allow it on private networks. Use this on networks you trust.", 12, 500, s.OnSurfaceVariant)
+				text(c, networkNote, 12, 500, s.OnSurfaceVariant)
 			}
 		})
 	})

@@ -1,7 +1,7 @@
 // Added for MuseFlow: see devices_windows.go. Elsewhere the system's own
 // sound settings choose the output.
 
-//go:build !windows
+//go:build android || darwin || js || nintendosdk || playstation5
 
 package oto
 

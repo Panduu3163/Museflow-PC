@@ -5,6 +5,7 @@ import (
 	"math"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"time"
 
@@ -149,19 +150,26 @@ func (a *App) joinSystem() {
 		a.redraw()
 	})
 
+	var tray *mygo.Tray
+	items := []*mygo.MenuItem{
+		{Label: "Show MuseFlow", Click: then(show)},
+		{Label: "Play / Pause", Click: then(a.toggle)},
+		{Label: "Next", Click: then(func() { a.next(false) })},
+		{Label: "Previous", Click: then(a.previous)},
+		mygo.Separator(),
+		{Label: "Quit MuseFlow", Click: func(*mygo.MenuItem, *mygo.Window) {
+			quitting = true
+			mygo.App.Quit()
+		}},
+	}
+	// Linux's tray icons tell of no click, so the player that a click opens on
+	// Windows is asked for in the menu.
+	if runtime.GOOS != "windows" {
+		items = append([]*mygo.MenuItem{{Label: "Tray player", Click: then(func() { a.openTrayPlayer(tray) })}}, items...)
+	}
 	tray, err := mygo.NewTray(mygo.TrayOptions{
 		ID: "museflow", Icon: assets.IconPNG, ToolTip: appName,
-		Menu: mygo.NewMenu([]*mygo.MenuItem{
-			{Label: "Show MuseFlow", Click: then(show)},
-			{Label: "Play / Pause", Click: then(a.toggle)},
-			{Label: "Next", Click: then(func() { a.next(false) })},
-			{Label: "Previous", Click: then(a.previous)},
-			mygo.Separator(),
-			{Label: "Quit MuseFlow", Click: func(*mygo.MenuItem, *mygo.Window) {
-				quitting = true
-				mygo.App.Quit()
-			}},
-		}),
+		Menu: mygo.NewMenu(items),
 	})
 	if err != nil {
 		// Without the icon there is no way back to a hidden window, so

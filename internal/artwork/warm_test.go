@@ -56,7 +56,7 @@ func TestPicturesAreOnDiskBeforeTheyAreShown(t *testing.T) {
 	}
 	mu.Lock()
 	defer mu.Unlock()
-	if c.Ready(address, 0, 128) == nil || asked > 2 {
+	if c.Ready(address, 0, 128) == nil || asked != 1 {
 		t.Fatalf("shown after %d downloads", asked)
 	}
 }

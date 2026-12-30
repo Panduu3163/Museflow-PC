@@ -65,7 +65,7 @@ func TestTheWelcomeGoesThroughItsPages(t *testing.T) {
 	has(t, tt, "Make it yours", "Accent colour")
 	picture(t, tt, "welcome-3-look")
 	click(t, tt, "Next")
-	has(t, tt, "A few choices", "Check for updates by itself", "Keep playing in the tray", "Open when Windows starts")
+	has(t, tt, "A few choices", "Check for updates by itself", "Keep playing in the tray", atLoginTitle)
 	picture(t, tt, "welcome-4-choices")
 	click(t, tt, "Next")
 	has(t, tt, "Who makes MuseFlow", developerName, "Developer", "Star MuseFlow on GitHub")

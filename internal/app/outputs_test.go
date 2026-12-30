@@ -22,7 +22,7 @@ func TestTheOutputIsChosenAndRemembered(t *testing.T) {
 	tt := ui.NewTester(a.view, 1280, 900)
 	a.openPlayer()
 	frames(tt, time.Second)
-	click(t, tt, "Play on: Windows default")
+	click(t, tt, "Play on: "+defaultOutput)
 	if err := tt.ChooseMenuItem("Headphones"); err != nil {
 		t.Fatal(err, tt.Menu())
 	}

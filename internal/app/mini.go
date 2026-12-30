@@ -87,7 +87,7 @@ func (a *App) miniView(c *ui.Context) {
 	}
 	root.Children(func() {
 		bar := c.TitleBar()
-		ui.Row(c.Key("mini-top")).Height(36).Shrink(0).PaddingRight(bar.Right).Gap(6).AlignItems(ui.Center).DragWindow().Children(func() {
+		ui.Row(c.Key("mini-top")).Height(36).Shrink(0).PaddingLeft(bar.Left).PaddingRight(bar.Right).Gap(6).AlignItems(ui.Center).DragWindow().Children(func() {
 			ui.Image(c, mark).Size(18, 18)
 			line(c, "MuseFlow", 12, 800, s.OnSurfaceVariant).Grow(1)
 			if iconButton(c, "mini-back", "Back to the app", icons.CornersOut, 30, s.OnSurface, ui.Transparent).Clicked() && a.mini.back != nil {

@@ -49,6 +49,25 @@ func ownCopy(path, program string) string {
 	return path
 }
 
+// writableCopy is path when it lies in one of the folders of places and can be
+// replaced there. A package installs the program where only the system may
+// write, and there is nothing to look after in that.
+func writableCopy(path string, places ...string) string {
+	for _, place := range places {
+		if ownCopy(path, place) == "" {
+			continue
+		}
+		probe, err := os.CreateTemp(filepath.Dir(path), ".write-*")
+		if err != nil {
+			return ""
+		}
+		probe.Close()
+		_ = os.Remove(probe.Name())
+		return path
+	}
+	return ""
+}
+
 // checkTool finds out the version here and, once a day or when asked, the
 // newest.
 func (a *App) checkTool(asked bool) {

@@ -80,7 +80,7 @@ type Cache struct {
 	done    sync.WaitGroup
 	// warm are web pictures to have on disk before they are asked for.
 	warm    []string
-	warming int
+	warming map[string]bool // being downloaded ahead now
 }
 
 type entry struct {
@@ -95,6 +95,7 @@ func New(dir, ffmpeg string, budget int, notify func()) *Cache {
 		dir: dir, ffmpeg: ffmpeg, budget: budget, notify: notify,
 		ready: map[string]*list.Element{}, recent: list.New(),
 		missing: map[string]time.Time{}, pending: map[string]bool{},
+		warming: map[string]bool{},
 	}
 	c.wake = sync.NewCond(&c.mu)
 	for range workers {
@@ -241,6 +242,11 @@ func (c *Cache) download(address, out string) string {
 	if err := os.MkdirAll(c.dir, 0o700); err != nil {
 		return ""
 	}
+	// Another worker may have fetched it meanwhile. Replacing a file that is
+	// being read fails on Windows, and so does the reading.
+	if info, err := os.Stat(out); err == nil && info.Size() > 0 {
+		return out
+	}
 	if err := fsutil.WriteFileAtomic(out, data); err != nil {
 		return ""
 	}
@@ -262,7 +268,7 @@ func (c *Cache) Waiting() bool {
 func (c *Cache) work() {
 	for {
 		c.mu.Lock()
-		for len(c.queue) == 0 && (len(c.warm) == 0 || c.warming >= warmers) && !c.closed {
+		for len(c.queue) == 0 && (len(c.warm) == 0 || len(c.warming) >= warmers) && !c.closed {
 			c.wake.Wait()
 		}
 		if c.closed {
@@ -272,14 +278,19 @@ func (c *Cache) work() {
 		if len(c.queue) == 0 {
 			address := c.warm[0]
 			c.warm = c.warm[1:]
-			c.warming++
+			// Asked for twice, it is fetched once.
+			if c.warming[address] {
+				c.mu.Unlock()
+				continue
+			}
+			c.warming[address] = true
 			c.mu.Unlock()
 			out := filepath.Join(c.dir, coverName(address, 0)+".jpg")
 			if _, err := os.Stat(out); err != nil {
 				c.download(address, out)
 			}
 			c.mu.Lock()
-			c.warming--
+			delete(c.warming, address)
 			c.mu.Unlock()
 			continue
 		}

@@ -74,7 +74,7 @@ func TestThePlayerKeepsItsControlsOffTheBottomEdge(t *testing.T) {
 
 func TestSettingsAreFoundAndSwitchedByTheirRows(t *testing.T) {
 	a, _ := fixtureApp(t, "")
-	tt := ui.NewTester(a.view, 1280, 1100)
+	tt := ui.NewTester(a.view, 1280, 1100) // tall enough for the last row on every system
 	click(t, tt, "Settings")
 	tt.Frame()
 	a.settingsTab = "Desktop"

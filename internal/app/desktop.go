@@ -53,7 +53,7 @@ func (a *App) takeGlobalKey() {
 	on := a.lib.Settings().GlobalKey
 	if err := a.desktop.hotkey(on); err != nil {
 		log.Printf("the global key: %v", err)
-		a.say("Another program already uses Ctrl + Shift + Space")
+		a.say(keyTaken)
 		s := a.lib.Settings()
 		s.GlobalKey = false
 		a.lib.SetSettings(s)
@@ -66,7 +66,7 @@ func (a *App) setOpenAtLogin(on bool) {
 		return
 	}
 	if err := a.desktop.setLogin(on); err != nil {
-		a.say("Windows did not accept that: " + err.Error())
+		a.say(refused + err.Error())
 		return
 	}
 	a.desktop.atLogin = on
@@ -78,7 +78,7 @@ func (a *App) desktopSettings(c *ui.Context, s theme.Scheme, toggle func(group, 
 	return []setting{
 		toggle("Window", "Keep playing in the tray", "Closing the window leaves the music on, with an icon by the clock.", "background close minimise", st.CloseToTray,
 			func(v bool) { keep(func(n *library.Settings) { n.CloseToTray = v }) }),
-		toggle("Window", "Open when Windows starts", "MuseFlow starts after you sign in to this PC.", "login startup boot autostart", a.desktop.atLogin, a.setOpenAtLogin),
+		toggle("Window", atLoginTitle, "MuseFlow starts after you sign in to this PC.", "login startup boot autostart", a.desktop.atLogin, a.setOpenAtLogin),
 		toggle("Anywhere on the PC", "Song notifications", "Each new song is announced while another program is in front. Clicking brings MuseFlow back.", "toast announce popup", st.Notify,
 			func(v bool) { keep(func(n *library.Settings) { n.Notify = v }) }),
 		toggle("Anywhere on the PC", "Play and pause from any program", "With Ctrl + Shift + Space, even while MuseFlow is in the background.", "global shortcut hotkey keyboard", st.GlobalKey,

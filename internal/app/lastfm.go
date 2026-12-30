@@ -96,7 +96,7 @@ func (a *App) keepLastfm() bool {
 		err = f.vault.Save(string(data))
 	}
 	if err != nil {
-		a.say("The Last.fm account could not be saved: " + err.Error())
+		a.say("The Last.fm account could not be saved: " + vaultProblem(err))
 	}
 	return err == nil
 }

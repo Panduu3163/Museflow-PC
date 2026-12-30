@@ -13,6 +13,18 @@ import (
 	"time"
 )
 
+func TestEachSystemTakesItsOwnFile(t *testing.T) {
+	for _, c := range [][3]string{
+		{"windows", "amd64", "yt-dlp.exe"},
+		{"linux", "amd64", "yt-dlp_linux"},
+		{"linux", "arm64", "yt-dlp_linux_aarch64"},
+	} {
+		if got := assetFor(c[0], c[1]); got != c[2] {
+			t.Error(c[0], c[1], got)
+		}
+	}
+}
+
 func TestOnlyTheFileTheReleaseDescribesIsInstalled(t *testing.T) {
 	const program = "the new program"
 	sum := sha256.Sum256([]byte(program))
@@ -23,7 +35,7 @@ func TestOnlyTheFileTheReleaseDescribesIsInstalled(t *testing.T) {
 		if r.URL.Path == "/latest" {
 			json.NewEncoder(w).Encode(map[string]any{"tag_name": "2026.12.12", "assets": []any{
 				map[string]any{"name": "yt-dlp", "browser_download_url": server.URL + "/dl/other", "size": 1, "digest": digest},
-				map[string]any{"name": "yt-dlp.exe", "browser_download_url": server.URL + "/dl/exe", "size": len(program), "digest": digest},
+				map[string]any{"name": asset, "browser_download_url": server.URL + "/dl/exe", "size": len(program), "digest": digest},
 			}})
 			return
 		}

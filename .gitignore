@@ -9,3 +9,5 @@
 .env
 *.sealed
 *.log
+# Notes for whoever works on this PC.
+/NOTES.local.md

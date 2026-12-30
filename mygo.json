@@ -3,5 +3,12 @@
   "identifier": "com.museflow.pc",
   "version": "0.1.0",
   "icon": "internal/assets/images/museflow-icon.png",
-  "out": "dist"
+  "out": "dist",
+  "linux": {
+    "comment": "Music player for your files and YouTube Music",
+    "categories": ["AudioVideo", "Audio", "Player"],
+    "webview": false,
+    "depends": ["ffmpeg", "libasound2t64 | libasound2", "libsecret-1-0", "libayatana-appindicator3-1"],
+    "formats": ["deb"]
+  }
 }

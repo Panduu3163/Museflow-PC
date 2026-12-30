@@ -146,7 +146,12 @@ func paintAurora(p *ui.Painter, sheet, into ui.Rect, round float32, s theme.Sche
 // rail is the Android bottom bar stood on its side: the same four places,
 // the same icons and the same pill behind the chosen one.
 func (a *App) rail(c *ui.Context, s theme.Scheme) {
-	ui.Column(c.Key("rail")).Width(railWidth).Shrink(0).AlignItems(ui.Center).Gap(6).Padding(14, 0, 16, 0).Children(func() {
+	// Window buttons on the left lie over the rail's top.
+	top := float32(14)
+	if bar := c.TitleBar(); bar.Left > 0 {
+		top = bar.Height
+	}
+	ui.Column(c.Key("rail")).Width(railWidth).Shrink(0).AlignItems(ui.Center).Gap(6).Padding(top, 0, 16, 0).Children(func() {
 		ui.Box(c).Size(44, 44).Center().DragWindow().Children(func() {
 			ui.Image(c, mark).Size(34, 34).Label("MuseFlow")
 		})
@@ -222,9 +227,10 @@ func (a *App) rail(c *ui.Context, s theme.Scheme) {
 const sheetMargin = 8
 
 // titleStrip is the room above the sheet: the window buttons' height where
-// there are any, and otherwise the sheet's margin, as in full screen.
+// there are any, and otherwise the sheet's margin, as in full screen. Some Linux desktops
+// are set to put the buttons on the left.
 func titleStrip(c *ui.Context) float32 {
-	if bar := c.TitleBar(); bar.Right > 0 {
+	if bar := c.TitleBar(); bar.Right > 0 || bar.Left > 0 {
 		return max(sheetMargin, bar.Height)
 	}
 	return sheetMargin
@@ -234,8 +240,9 @@ func titleStrip(c *ui.Context) float32 {
 // then the page's own buttons clear of the window controls.
 func (a *App) header(c *ui.Context, s theme.Scheme, title string, actions func()) {
 	// What the strip above takes is taken out of the header, so that the page
-	// does not move down.
-	lift := titleStrip(c) - sheetMargin
+	// does not move down. No more than its own top padding, though: a Linux
+	// desktop's buttons are taller, and the title would be crowded.
+	lift := min(titleStrip(c)-sheetMargin, 24)
 	ui.Row(c.Key("header")).Height(90-lift).Shrink(0).Padding(max(8, 24-lift), pagePad, 0, pagePad).
 		Gap(10).AlignItems(ui.Center).DragWindow().Children(func() {
 		line(c, title, 30, 800, s.OnSurface).LetterSpacing(-0.5).Grow(1)

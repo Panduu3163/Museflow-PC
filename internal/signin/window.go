@@ -16,6 +16,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"strconv"
 	"strings"
 	"time"
@@ -42,6 +43,10 @@ type Options struct {
 
 // FindBrowser looks for a browser that can be asked for its cookies.
 func FindBrowser() (string, bool) {
+	if runtime.GOOS == "linux" {
+		home, _ := os.UserHomeDir()
+		return findLinux(home, exec.LookPath, fileExists)
+	}
 	var roots []string
 	for _, variable := range []string{"ProgramFiles(x86)", "ProgramFiles", "LOCALAPPDATA"} {
 		if v := os.Getenv(variable); v != "" {
@@ -99,7 +104,7 @@ func Window(ctx context.Context, o Options) (header string, err error) {
 	if o.Browser == "" {
 		found, ok := FindBrowser()
 		if !ok {
-			return "", errors.New("signing in needs Microsoft Edge, Google Chrome or Brave")
+			return "", errors.New("signing in needs Microsoft Edge, Google Chrome, Brave or Chromium")
 		}
 		o.Browser = found
 	}
@@ -112,8 +117,13 @@ func Window(ctx context.Context, o Options) (header string, err error) {
 	if o.Timeout == 0 {
 		o.Timeout = 10 * time.Minute
 	}
-	sweep(os.TempDir())
-	profile, err := os.MkdirTemp("", profilePrefix)
+	home, _ := os.UserHomeDir()
+	parent := profileParent(o.Browser, home, fileExists)
+	if err := os.MkdirAll(parent, 0o700); err != nil {
+		return "", err
+	}
+	sweep(parent)
+	profile, err := os.MkdirTemp(parent, profilePrefix)
 	if err != nil {
 		return "", err
 	}
@@ -132,10 +142,17 @@ func Window(ctx context.Context, o Options) (header string, err error) {
 
 // profileArgs keep a browser to the throwaway profile and quiet.
 func profileArgs(profile string) []string {
-	return []string{"--user-data-dir=" + profile, "--no-first-run", "--no-default-browser-check",
+	args := []string{"--user-data-dir=" + profile, "--no-first-run", "--no-default-browser-check",
 		"--disable-sync", "--disable-background-mode",
 		// Edge would otherwise put the Windows account into the new profile.
 		"--disable-features=msImplicitSignin"}
+	if runtime.GOOS == "linux" {
+		// Without this the browser waits on the desktop keyring, which may
+		// prompt, and the window and the reader may encrypt cookies differently.
+		// The profile is this user's alone and is deleted at once.
+		args = append(args, "--password-store=basic")
+	}
+	return args
 }
 
 // show runs an ordinary browser window until the user closes it.

@@ -1,5 +1,8 @@
 # Working on MuseFlow
 
+This describes the Windows version. To build and test on Linux, see
+[LINUX.md](../LINUX.md).
+
 ## Build and test
 
 Go 1.27.3 or later is needed. The build scripts use the Go on the PATH. A PC that

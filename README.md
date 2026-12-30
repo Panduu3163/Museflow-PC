@@ -2,57 +2,66 @@
 
 <img src="internal/assets/images/museflow-icon.png" alt="" width="96">
 
-# MuseFlow for PC
+# MuseFlow for Linux
 
-**Music without the noise.** A desktop music player for Windows, with the look of
-MuseFlow 2.0 for Android.
+**Music without the noise.** A desktop music player with the look of
+MuseFlow 2.0 for Android. This is a beta.
 
 No ads. No payments. No account needed.
 
 [Download](https://github.com/Panduu3163/Museflow-PC/releases) ·
 [All features](docs/FEATURES.md) ·
-[Build it yourself](docs/DEVELOPING.md) ·
-[Changelog](internal/assets/changelog.md)
+[Linux notes](LINUX.md) ·
+[Windows version and screenshots](https://github.com/Panduu3163/Museflow-PC/tree/main)
 
 </div>
 
-![Home, with the day's mood chips and recommendations](docs/screenshots/home.png)
+## What it is
 
-| | |
-| --- | --- |
-| ![The full player with lyrics lit word by word](docs/screenshots/player.png) | ![Ambient mode: the time, the song and the line being sung](docs/screenshots/ambient.png) |
-| ![Search, with charts, new releases and moods](docs/screenshots/search.png) | ![Appearance settings: themes, accent colours and palettes](docs/screenshots/appearance.png) |
+MuseFlow plays YouTube Music, with or without an account, and the music files on
+your computer. It has lyrics that follow the song, a queue that works like the
+phone app's, a ten-band equalizer, themes, phone control and more. The
+[full list](docs/FEATURES.md) was written for Windows; what differs on Linux is
+in the [Linux notes](LINUX.md).
 
-## Features
+This branch holds the source of the Linux version. The Windows version is on the
+[main branch](https://github.com/Panduu3163/Museflow-PC/tree/main).
 
-- **YouTube Music, with or without an account.** Search, artists, albums,
-  playlists, radio, charts, new releases and downloads. Signed in, you also get
-  your own home screen, likes and playlists.
-- **Your own files.** Watched music folders, drag and drop, and `.m3u8` playlists.
-- **Lyrics that follow the song.** Word by word, timed to the recording playing,
-  with English letters for Hindi, Urdu, Tamil, Malayalam, Korean, Japanese kana
-  and more, and translation with your own API key.
-- **A player to live with.** A queue that works like the phone app's, no gaps,
-  crossfade, a ten-band equalizer, loudness evening, sleep timer, ambient mode,
-  mini and tray players, media keys and a choice of speakers.
-- **Make it yours.** Dark, light and pure black themes, accent colours taken from
-  the cover if you like, seven player backgrounds and six seek bars.
-- **Bring your music.** YouTube and Spotify links, Spotify's data download, and
-  backups from the MuseFlow phone app.
-- **And more.** Listening stats, a yearly Wrapped, phone control, Last.fm,
-  Discord status and control by an AI assistant on your PC.
+## Install
 
-## Download
+Get `museflow_<version>_amd64.deb` from the
+[Releases](https://github.com/Panduu3163/Museflow-PC/releases) page, then, in the
+folder it was saved to:
 
-Releases are published on the
-[Releases](https://github.com/Panduu3163/Museflow-PC/releases) page. On Windows,
-get `museflow-setup-<version>-amd64.exe`. It installs for one user without
-administrator rights and brings what it needs with it.
+```sh
+sudo apt install ./museflow_<version>_amd64.deb
+```
 
-The setup program is not code-signed, so Windows may say it protected your PC.
-Choose **More info**, then **Run anyway**, if you downloaded it from that page.
+It needs a 64-bit (x86-64) Debian-based system; `apt` brings ffmpeg and the
+other libraries with it. So far it has been tried only on Ubuntu 26.04 (GNOME,
+Wayland) in a virtual machine.
 
-It needs 64-bit Windows, and has been tried on Windows 11.
+To remove it:
+
+```sh
+sudo apt remove museflow
+```
+
+Your library and settings are kept in `~/.config/MuseFlow`.
+
+MuseFlow tells you when a newer version is out and opens its release page; you
+install the new `.deb` the same way.
+
+## Build it
+
+Go 1.27.3 or later is needed. On Linux:
+
+```sh
+go tool mygo build -platform linux/amd64
+```
+
+The program and the packages are written to `dist/linux-amd64/`. More about
+building and testing is in the [Linux notes](LINUX.md).
 
 ## Privacy
 
@@ -66,8 +75,8 @@ MuseFlow has no analytics and no account of its own.
   switched off.
 - Online music can be turned off altogether, leaving a player for your own files.
 
-A YouTube sign-in is kept encrypted on your PC, and MuseFlow never sees your
-password.
+A YouTube sign-in is kept encrypted on your computer, and MuseFlow never sees
+your password.
 
 ## Contributors
 

@@ -83,7 +83,7 @@ func (a *App) signIn() {
 			}
 			a.account.waiting, a.account.stop = false, nil
 			if err != nil {
-				a.account.problem = err.Error()
+				a.account.problem = vaultProblem(err)
 				return
 			}
 			log.Print("signed in")
@@ -124,7 +124,7 @@ func (a *App) resumeSession() {
 	}
 	if err != nil {
 		log.Printf("restoring the session: %v", err)
-		a.account.problem = err.Error()
+		a.account.problem = vaultProblem(err)
 		return
 	}
 	a.account.signed, a.account.lapsed, a.account.problem = true, false, ""
@@ -401,14 +401,14 @@ func (a *App) accountCard(c *ui.Context, s theme.Scheme) {
 		})
 	case a.account.waiting:
 		a.loader(c, s, "loader", 36)
-		text(c, "Sign in to Google in the window that opened. It closes by itself when you reach YouTube Music.", 14, 700, s.OnSurface)
+		text(c, signInWaiting, 14, 700, s.OnSurface)
 		ui.Row(c).Gap(10).AlignItems(ui.Center).Children(func() {
 			if button(c, "cancel-sign-in", "Cancel", nil, s.SurfaceHighest, s.OnSurface).Clicked() {
 				a.cancelSignIn()
 			}
 		})
 	default:
-		text(c, "Sign in for your own home screen, your library and your likes. A separate Edge or Chrome window opens: sign in there, and it closes when you are done. MuseFlow never sees your password; it keeps the YouTube session, encrypted, on this PC.", 13.5, 500, s.OnSurfaceVariant)
+		text(c, signInAbout, 13.5, 500, s.OnSurfaceVariant)
 		if a.account.problem != "" {
 			first, size := utf8.DecodeRuneInString(a.account.problem)
 			text(c, string(unicode.ToUpper(first))+a.account.problem[size:], 13, 600, rose)

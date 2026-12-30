@@ -18,6 +18,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 )
@@ -30,6 +31,9 @@ type Source struct {
 	API  string // the list of releases, as GitHub's API describes it
 	Feed string // the same as a web feed, which has no limit on how often
 	Repo string // the repository's web address
+	// Asset names this system's package of a version; nil is the setup program
+	// of Windows. A release without one is not a newer version for this system.
+	Asset func(version string) string
 }
 
 // MuseFlow is the PC app's repository. Repo must be spelled as GitHub spells
@@ -66,6 +70,10 @@ func (s Source) Latest(ctx context.Context, client *http.Client) (Release, error
 	if err == nil || errors.Is(err, ErrNone) {
 		return found, err
 	}
+	// The feed does not say which packages a release has.
+	if s.Asset != nil {
+		return Release{}, err
+	}
 	// GitHub's API answers only 60 times an hour for one internet address,
 	// which many computers can share.
 	if fallback, feedErr := s.fromFeed(ctx, client); feedErr == nil {
@@ -97,6 +105,14 @@ func get(ctx context.Context, client *http.Client, address, accept string) (*htt
 	return resp, nil
 }
 
+// asset is a file of a release.
+type asset struct {
+	Name   string `json:"name"`
+	URL    string `json:"browser_download_url"`
+	Size   int64  `json:"size"`
+	Digest string `json:"digest"`
+}
+
 func (s Source) fromAPI(ctx context.Context, client *http.Client) (Release, error) {
 	resp, err := get(ctx, client, s.API, "application/vnd.github+json")
 	if err != nil {
@@ -104,16 +120,11 @@ func (s Source) fromAPI(ctx context.Context, client *http.Client) (Release, erro
 	}
 	defer resp.Body.Close()
 	var list []struct {
-		Tag        string `json:"tag_name"`
-		Draft      bool   `json:"draft"`
-		Prerelease bool   `json:"prerelease"`
-		Body       string `json:"body"`
-		Assets     []struct {
-			Name   string `json:"name"`
-			URL    string `json:"browser_download_url"`
-			Size   int64  `json:"size"`
-			Digest string `json:"digest"`
-		} `json:"assets"`
+		Tag        string  `json:"tag_name"`
+		Draft      bool    `json:"draft"`
+		Prerelease bool    `json:"prerelease"`
+		Body       string  `json:"body"`
+		Assets     []asset `json:"assets"`
 	}
 	if err := json.NewDecoder(io.LimitReader(resp.Body, 16<<20)).Decode(&list); err != nil {
 		return Release{}, errors.New("the list of releases could not be read")
@@ -124,10 +135,17 @@ func (s Source) fromAPI(ctx context.Context, client *http.Client) (Release, erro
 		if !ok || r.Draft || r.Prerelease || best.Version != "" && !Newer(version, best.Version) {
 			continue
 		}
+		name := assetName(version)
+		if s.Asset != nil {
+			name = s.Asset(version)
+			if !slices.ContainsFunc(r.Assets, func(a asset) bool { return a.Name == name }) {
+				continue
+			}
+		}
 		best = Release{Version: version, Notes: strings.TrimSpace(r.Body), Page: s.page(r.Tag)}
 		for _, a := range r.Assets {
 			sum, ok := strings.CutPrefix(a.Digest, "sha256:")
-			if a.Name != assetName(version) || !ok || len(sum) != 64 ||
+			if a.Name != name || !ok || len(sum) != 64 ||
 				!strings.HasPrefix(a.URL, s.Repo+"/releases/download/") || a.Size <= 0 || a.Size > largest {
 				continue
 			}
