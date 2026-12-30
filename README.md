@@ -12,7 +12,8 @@ No ads. No payments. No account needed.
 [Download](https://github.com/Panduu3163/Museflow-PC/releases) ·
 [All features](docs/FEATURES.md) ·
 [Build it yourself](docs/DEVELOPING.md) ·
-[Changelog](internal/assets/changelog.md)
+[Changelog](internal/assets/changelog.md) ·
+[MuseFlow for Linux](https://github.com/Panduu3163/Museflow-PC/tree/linux)
 
 </div>
 
