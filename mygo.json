@@ -1,0 +1,7 @@
+{
+  "name": "MuseFlow",
+  "identifier": "com.museflow.pc",
+  "version": "0.1.0",
+  "icon": "internal/assets/images/museflow-icon.png",
+  "out": "dist"
+}

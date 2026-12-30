@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>MuseFlow remote</title>
+<style>
+:root{--bg:#0f0d15;--card:#1b1823;--high:#2a2634;--on:#e9e5f0;--soft:#bdb6ca;--primary:#cbbeff;--onprimary:#31217a}
+/*style*/
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg);color:var(--on);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:440px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 16px) 20px calc(env(safe-area-inset-bottom) + 24px)}
+header{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--soft);margin-bottom:16px}
+header b{color:var(--on);font-size:15px}
+.art{width:100%;aspect-ratio:1;border-radius:28px;background:var(--card) center/cover no-repeat;display:flex;align-items:center;justify-content:center;font-size:72px;color:var(--high)}
+.art img{width:100%;height:100%;object-fit:cover;border-radius:28px}
+.titles{display:flex;align-items:center;gap:12px;margin:20px 0 8px}
+.titles div{flex:1;min-width:0}
+h1{font-size:21px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+h2{font-size:15px;font-weight:500;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+button{border:0;background:none;color:var(--on);font:inherit;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:999px}
+button:active{background:var(--high)}
+button svg{width:26px;height:26px;fill:currentColor}
+button.on{color:var(--primary)}
+.play{width:76px;height:76px;background:var(--primary);color:var(--onprimary)}
+.play:active{background:var(--primary);opacity:.8}
+.play svg{width:34px;height:34px}
+.controls{display:flex;justify-content:space-between;align-items:center;margin:8px 0}
+input[type=range]{width:100%;accent-color:var(--primary);height:32px;background:transparent}
+.times{display:flex;justify-content:space-between;font-size:12px;color:var(--soft)}
+.volume{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:16px;padding:8px 16px;margin:12px 0 20px}
+.volume span{font-size:13px;color:var(--soft)}
+.tabs{display:flex;gap:8px;margin-bottom:12px}
+.tabs button{width:auto;height:38px;padding:0 18px;font-size:14px;font-weight:700;background:var(--card)}
+.tabs button.on{background:var(--primary);color:var(--onprimary)}
+input[type=search]{width:100%;height:46px;border:0;border-radius:12px;background:var(--high);color:var(--on);padding:0 14px;font-size:16px;margin-bottom:8px}
+li{list-style:none;padding:11px 4px;border-bottom:1px solid var(--card);cursor:pointer}
+li strong{display:block;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+li small{display:block;font-size:13px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.note{color:var(--soft);font-size:14px;padding:16px 4px;text-align:center}
+.lost{background:var(--high);border-radius:12px;padding:12px;font-size:14px;margin-bottom:12px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<header><b>MuseFlow</b><span id="computer"></span></header>
+<p class="lost" id="lost" hidden></p>
+<div class="art" id="art">♫</div>
+<div class="titles">
+  <div><h1 id="title">Nothing playing</h1><h2 id="artist"></h2></div>
+  <button id="like" aria-label="Like"><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.5-9.3C1.100 8.400 3.300 4.500 7 4.500c2 0 3.7 1.1 5 2.8 1.3-1.700 3-2.8 5-2.8 3.700 0 5.900 3.900 4.5 7.2C19.500 16.400 12 21 12 21z"/></svg></button>
+</div>
+<input type="range" id="seek" min="0" max="1" step="1" value="0" aria-label="Position">
+<div class="times"><span id="now">0:00</span><span id="length">0:00</span></div>
+<div class="controls">
+  <button id="shuffle" aria-label="Shuffle"><svg viewBox="0 0 24 24"><path d="M17 3l4 4-4 4V8h-2.200l-2.400 3.200-1.300-1.700L13.800 6H17zM3 6h5l7 10h2v-3l4 4-4 4v-3h-3.200L7 8H3zm0 10h4l1.6-2.300 1.3 1.700L8 18H3z"/></svg></button>
+  <button data-do="previous" aria-label="Previous"><svg viewBox="0 0 24 24"><path d="M6 5h2.500v14H6zm14 0v14l-10-7z"/></svg></button>
+  <button class="play" data-do="toggle" aria-label="Play or pause"><svg viewBox="0 0 24 24"><path id="playicon" d="M8 5v14l11-7z"/></svg></button>
+  <button data-do="next" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M15.500 5H18v14h-2.500zM4 5l10 7-10 7z"/></svg></button>
+  <button id="repeat" aria-label="Repeat"><svg viewBox="0 0 24 24"><path d="M7 7h10v3l4-4-4-4v3H5v6h2zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2z"/><path id="one" d="M13 15V9h-1l-2 1v1.200h1.500V15z"/></svg></button>
+</div>
+<div class="volume"><span>Volume</span><input type="range" id="volume" min="0" max="100" step="1" aria-label="Volume"></div>
+<div class="tabs"><button id="tabqueue" class="on">Up next</button><button id="tabsearch">Search</button></div>
+<section id="queuepane"><ul id="queue"></ul></section>
+<section id="searchpane" hidden>
+  <input type="search" id="query" placeholder="Search songs" enterkeyhint="search" autocomplete="off">
+  <ul id="results"></ul>
+</section>
+</main>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+let key = location.hash.slice(1);
+if (key) localStorage.setItem("key", key); else key = localStorage.getItem("key") || "";
+let state = null, cover = "", coverURL = "", seeking = false, voluming = false, queueShown = "";
+
+function time(s) { s = Math.max(0, Math.floor(s)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
+
+async function call(path, options = {}) {
+  options.headers = Object.assign({"X-MuseFlow-Key": key}, options.headers);
+  const r = await fetch(path, options);
+  if (!r.ok) throw new Error(r.status === 401 || r.status === 404 ? "Scan the code on your PC again." : (await r.text()).trim());
+  return r;
+}
+function lost(message) { $("lost").textContent = message; $("lost").hidden = !message; }
+
+function list(element, songs, empty) {
+  element.replaceChildren(...songs.map(song => {
+    const li = document.createElement("li"), title = document.createElement("strong"), artist = document.createElement("small");
+    title.textContent = song.title; artist.textContent = song.artist;
+    li.append(title, artist);
+    li.onclick = () => send("song", 0, song.id);
+    return li;
+  }));
+  if (!songs.length) { const p = document.createElement("p"); p.className = "note"; p.textContent = empty; element.append(p); }
+}
+
+function show(s) {
+  state = s;
+  $("computer").textContent = s.computer;
+  $("title").textContent = s.title || "Nothing playing";
+  $("artist").textContent = s.loading ? "Loading…" : s.artist;
+  $("playicon").setAttribute("d", s.playing || s.loading ? "M7 5h3.500v14H7zm6.500 0H17v14h-3.500z" : "M8 5v14l11-7z");
+  $("like").classList.toggle("on", s.liked);
+  $("shuffle").classList.toggle("on", s.shuffle);
+  $("repeat").classList.toggle("on", s.repeat > 0);
+  $("one").style.display = s.repeat === 2 ? "" : "none";
+  if (!seeking) {
+    $("seek").max = Math.max(1, Math.floor(s.duration));
+    $("seek").value = Math.floor(s.position);
+    $("now").textContent = time(s.position);
+  }
+  $("length").textContent = time(s.duration);
+  if (!voluming) $("volume").value = Math.round(s.volume * 100);
+  const queue = JSON.stringify(s.queue);
+  if (queue !== queueShown) { queueShown = queue; list($("queue"), s.queue || [], "Nothing else is queued."); }
+  if (s.cover !== cover) picture(s.cover);
+}
+
+async function picture(next) {
+  cover = next;
+  let url = "";
+  if (next) { try { url = URL.createObjectURL(await (await call("/api/cover")).blob()); } catch (e) {} }
+  if (next !== cover) { if (url) URL.revokeObjectURL(url); return; }
+  if (coverURL) URL.revokeObjectURL(coverURL);
+  coverURL = url;
+  if (url) { const img = new Image(); img.alt = ""; img.src = url; $("art").replaceChildren(img); }
+  else $("art").textContent = "♫";
+}
+
+async function refresh() {
+  try { show(await (await call("/api/state")).json()); lost(""); }
+  catch (e) { lost(e instanceof TypeError ? "Can't reach your PC. Is MuseFlow open and the phone on the same Wi-Fi?" : e.message); }
+}
+async function send(command, value = 0, id = "") {
+  try {
+    await call("/api/do", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({command, value, id})});
+    setTimeout(refresh, 120);
+  } catch (e) { lost(e.message); }
+}
+
+for (const b of document.querySelectorAll("[data-do]")) b.onclick = () => send(b.dataset.do);
+$("like").onclick = () => send("like");
+$("shuffle").onclick = () => send("shuffle");
+$("repeat").onclick = () => send("repeat");
+$("seek").oninput = () => { seeking = true; $("now").textContent = time($("seek").value); };
+$("seek").onchange = async () => { await send("seek", Number($("seek").value)); seeking = false; };
+let volumeSent = 0;
+$("volume").oninput = () => { voluming = true; if (Date.now() - volumeSent > 120) { volumeSent = Date.now(); send("volume", $("volume").value / 100); } };
+$("volume").onchange = async () => { await send("volume", $("volume").value / 100); voluming = false; };
+
+function tab(search) {
+  $("tabsearch").classList.toggle("on", search); $("tabqueue").classList.toggle("on", !search);
+  $("searchpane").hidden = !search; $("queuepane").hidden = search;
+  if (search) $("query").focus();
+}
+$("tabqueue").onclick = () => tab(false);
+$("tabsearch").onclick = () => tab(true);
+let typing = 0, asked = 0;
+$("query").oninput = () => {
+  clearTimeout(typing);
+  typing = setTimeout(async () => {
+    const q = $("query").value.trim(), mine = ++asked;
+    if (!q) { $("results").replaceChildren(); return; }
+    try {
+      const songs = await (await call("/api/search?q=" + encodeURIComponent(q))).json();
+      if (mine === asked) list($("results"), songs || [], "Nothing found.");
+    } catch (e) { lost(e.message); }
+  }, 400);
+};
+
+setInterval(() => { if (document.visibilityState === "visible") refresh(); }, 1000);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") refresh(); });
+refresh();
+</script>
+</body>
+</html>

@@ -1,58 +1,82 @@
-# Museflow PC (ON-going project)
+<div align="center">
 
-**Work in progress · Preview 0.7.2 · Not a stable release**
+<img src="internal/assets/images/museflow-icon.png" alt="" width="96">
 
-A native **Rust + Slint** desktop music player for Windows, with Linux planned later. MuseFlow PC is a separate application built around MuseFlow’s music-player identity; the Android project is [Muse_Flow](https://github.com/Panduu3163/Muse_Flow).
+# MuseFlow for PC
 
-> This project is actively being built. Features, appearance and storage formats may change, and bugs are expected. Windows 11 is the currently tested development platform; Windows 10 and clean-machine acceptance are still pending. This repository publishes source code, not a signed installer or a certified stable binary.
+**Music without the noise.** A desktop music player for Windows, with the look of
+MuseFlow 2.0 for Android.
 
-## What works in this preview
+No ads. No payments. No account needed.
 
-- Local audio import, folder scanning and playback through libmpv.
-- Online catalog search and streaming using on-demand yt-dlp and Deno helpers.
-- Persistent library and queue, seeking, volume, shuffle and repeat.
-- Likes, basic playlists, plain/timed lyrics and current-song cover artwork.
-- Windows media controls, tray behavior and saved audio-output selection.
-- Compact Settings, keyboard-focusable tracks and Ctrl+1–5 section navigation.
-- Up/Down, Home/End and Page Up/Down through large libraries, with explicit Enter/Space activation.
-- Background network/file/database work, virtualized lists and bounded artwork caches.
+[Download](https://github.com/Panduu3163/Museflow-PC/releases) ·
+[All features](docs/FEATURES.md) ·
+[Build it yourself](docs/DEVELOPING.md) ·
+[Changelog](internal/assets/changelog.md)
 
-Online sources are unofficial integrations and may stop working or reject individual recordings. MuseFlow does not host audio. Missing artwork and provider failures are handled separately from local playback.
+</div>
 
-## Project status
+![Home, with the day's mood chips and recommendations](docs/screenshots/home.png)
 
-The current milestone is the **0.7.2 library keyboard navigation preview**. Formatting, Clippy, 37 Rust unit tests and 13 documented isolated native keyboard/layout/playback/restore/artwork/tray journeys passed on the development PC. These results do not establish complete hardware compatibility or long-term stability.
-
-Still pending: physical audio-device changes, Bluetooth/headphones, Windows 10, clean-machine installation, complete accessibility/scaling checks, cold-start/GPU measurements, signing and the full native-runtime redistribution audit. See [validation and limitations](docs/STATUS.md) for evidence and measurement conditions.
-
-Downloads, advanced audio processing, synchronization and elaborate glass effects are later work. Android build 66’s reported buggy glass work is historical reference, not an approved desktop design.
-
-## Build from source
-
-The supported development configuration is **Windows x64, Rust 1.100.0 GNU, MinGW-w64 and Slint 1.18.1**. Dependencies are pinned in `Cargo.lock`. The Windows resource step currently requires GNU tools; MSVC and Linux builds have not been validated.
-
-See [BUILDING.md](docs/BUILDING.md) for prerequisites, build commands, runtime configuration and isolated test instructions. The checked-in environment helper describes the maintainer’s E:/G: storage layout and is optional for other machines. Native libmpv is required for playback; online playback additionally needs yt-dlp and a supported JavaScript runtime. These binaries, personal libraries and caches are not included in this repository.
-
-## Explore the source
-
-| Location | Contents |
+| | |
 | --- | --- |
-| `src/` | Rust application, catalog, storage, playback and desktop integration |
-| `ui/` | Slint desktop interface |
-| `assets/` | Branding, original demo/control artwork and licensed optional font |
-| `tools/` | Local environment helper and allowlisted Windows packager |
-| `docs/` | Architecture, milestones, research, guides and validation checkpoints |
-| `reference/` | Attributed Android source/design snapshots; not desktop build inputs |
+| ![The full player with lyrics lit word by word](docs/screenshots/player.png) | ![Ambient mode: the time, the song and the line being sung](docs/screenshots/ambient.png) |
+| ![Search, with charts, new releases and moods](docs/screenshots/search.png) | ![Appearance settings: themes, accent colours and palettes](docs/screenshots/appearance.png) |
 
-- [Plan](docs/PLAN.md), [architecture](docs/ARCHITECTURE.md), [milestones](docs/MILESTONES.md)
-- [Local playback](docs/LOCAL-PLAYER.md), [online playback](docs/ONLINE-PLAYER.md), [artwork](docs/ARTWORK.md)
-- [Compact layout and keyboard controls](docs/USABILITY.md)
-- [Audio output](docs/AUDIO-OUTPUT.md), [desktop features](docs/DESKTOP-FEATURES.md), [tray/packaging](docs/TRAY.md)
-- [SimpMusic research](docs/SIMPMUSIC-RESEARCH.md), [performance targets](docs/PERFORMANCE.md)
-- [Changelog](CHANGELOG.md), [contribution guide](CONTRIBUTING.md)
+## Features
 
-## License and attribution
+- **YouTube Music, with or without an account.** Search, artists, albums,
+  playlists, radio, charts, new releases and downloads. Signed in, you also get
+  your own home screen, likes and playlists.
+- **Your own files.** Watched music folders, drag and drop, and `.m3u8` playlists.
+- **Lyrics that follow the song.** Word by word, timed to the recording playing,
+  with English letters for Hindi, Urdu, Tamil, Malayalam, Korean, Japanese kana
+  and more, and translation with your own API key.
+- **A player to live with.** A queue that works like the phone app's, no gaps,
+  crossfade, a ten-band equalizer, loudness evening, sleep timer, ambient mode,
+  mini and tray players, media keys and a choice of speakers.
+- **Make it yours.** Dark, light and pure black themes, accent colours taken from
+  the cover if you like, seven player backgrounds and six seek bars.
+- **Bring your music.** YouTube and Spotify links, Spotify's data download, and
+  backups from the MuseFlow phone app.
+- **And more.** Listening stats, a yearly Wrapped, phone control, Last.fm,
+  Discord status and control by an AI assistant on your PC.
 
-MuseFlow PC is licensed under **GPL-3.0-only**. See [LICENSE](LICENSE) and [third-party notices](THIRD_PARTY_NOTICES.md). Upstream source headers and licenses are preserved. The selected Android references are an attributed snapshot, not a relicensing of upstream work.
+## Download
 
-[COPY-MANIFEST.json](COPY-MANIFEST.json) records the original preparation baseline, including copied-file hashes and the historical local workspace paths. Authored documents have evolved since preparation; their baseline hashes are not current-document checksums. Checkpoint paths refer to local test evidence, which is not included in this source repository.
+Releases are published on the
+[Releases](https://github.com/Panduu3163/Museflow-PC/releases) page. On Windows,
+get `museflow-setup-<version>-amd64.exe`. It installs for one user without
+administrator rights and brings what it needs with it.
+
+The setup program is not code-signed, so Windows may say it protected your PC.
+Choose **More info**, then **Run anyway**, if you downloaded it from that page.
+
+It needs 64-bit Windows, and has been tried on Windows 11.
+
+## Privacy
+
+MuseFlow has no analytics and no account of its own.
+
+- What you search for and play online goes to YouTube Music.
+- A song's title and artist go to the lyrics services when its words are looked up.
+- Translation, Last.fm and Discord send only what they need, and only once you
+  turn them on.
+- Once a day it asks GitHub whether there is a newer version. That can be
+  switched off.
+- Online music can be turned off altogether, leaving a player for your own files.
+
+A YouTube sign-in is kept encrypted on your PC, and MuseFlow never sees your
+password.
+
+## Contributors
+
+- Mynul Kabir Nayem ([Panduu3163](https://github.com/Panduu3163)): developer
+- Md Sakib Rahman ([Md-Sakib-Rahman](https://github.com/Md-Sakib-Rahman)): tester of MuseFlow for Linux
+
+## Licence
+
+[GPL-3.0](LICENSE). Third-party work is listed in
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+MuseFlow is not made or endorsed by YouTube, Google or Spotify.
